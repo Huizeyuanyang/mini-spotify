@@ -29,6 +29,7 @@ A Spotify-style music streaming app for Android, built with Kotlin and Jetpack C
 ## Project Structure
 
 ```
+backend/                     # Ktor server: /feed, /playlist/{id}, /songs
 app/src/main/java/com/laioffer/spotify/
 ├── MainActivity.kt          # Hosts navigation and the player bar
 ├── MainApplication.kt       # Hilt entry point and global Coil image loader
@@ -46,12 +47,29 @@ app/src/main/java/com/laioffer/spotify/
 
 ## Backend
 
-The app expects a backend server running at `http://10.0.2.2:8080/`, which is how the Android emulator reaches `localhost` on your computer. It uses two endpoints:
+The backend lives in the [`backend/`](backend) folder. It is a small Kotlin server built with [Ktor](https://ktor.io/) that serves the album data from two JSON files (`feed.json` and `playlists.json`) and streams the song files.
+
+The app expects the backend running at `http://10.0.2.2:8080/`, which is how the Android emulator reaches `localhost` on your computer. It uses two endpoints:
 
 | Method | Path | Returns |
 | --- | --- | --- |
 | GET | `/feed` | List of sections, each with a title and a list of albums |
 | GET | `/playlist/{id}` | The songs of the album with that id |
+
+Song files are served from `/songs/<file>.mp3`.
+
+### Running the backend
+
+Song files are not included in this repository. Put your own `.mp3` files in `backend/src/main/resources/static/songs/`, and make the `src` fields in `playlists.json` match their file names.
+
+Then start the server from the `backend` folder (requires JDK 11+):
+
+```bash
+cd backend
+./gradlew run
+```
+
+Open `http://localhost:8080/feed` in a browser to check that it is running.
 
 To use a different server, change `BASE_URL` in `network/NetworkModule.kt`. Cleartext HTTP is only allowed for `10.0.2.2` (see `res/xml/network_security_config.xml`), so add your host there too if it is not HTTPS.
 
@@ -64,7 +82,7 @@ To use a different server, change `BASE_URL` in `network/NetworkModule.kt`. Clea
    git clone https://github.com/Huizeyuanyang/mini-spotify.git
    ```
 2. Open the project in Android Studio and let Gradle sync.
-3. Start the backend server on port 8080.
+3. Start the backend server (see [Running the backend](#running-the-backend)).
 4. Run the app on an emulator.
 
 You can also build from the command line:
